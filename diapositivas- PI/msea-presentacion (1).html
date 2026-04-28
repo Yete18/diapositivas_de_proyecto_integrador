@@ -1,0 +1,788 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Plataforma MSEA — Presentación</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:wght@400;700;900&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --green-deep:    #0d2e1a;
+    --green-dark:    #14492b;
+    --green-mid:     #1e6b3e;
+    --green-bright:  #2ea855;
+    --green-light:   #4dd67a;
+    --green-pale:    #a8f0c0;
+    --green-tint:    #e6faf0;
+    --gold:          #c8a84b;
+    --gold-light:    #e8cc7a;
+    --white:         #f5fdf8;
+    --text-main:     #e8f5ee;
+    --text-muted:    #8ec4a0;
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'DM Sans', sans-serif;
+    background: var(--green-deep);
+    color: var(--text-main);
+    overflow: hidden;
+    height: 100vh;
+    width: 100vw;
+    user-select: none;
+  }
+
+  /* ── Floating notes background ── */
+  #notes-bg {
+    position: fixed;
+    inset: 0;
+    pointer-events: none;
+    z-index: 0;
+    overflow: hidden;
+  }
+  .note {
+    position: absolute;
+    font-size: 1.5rem;
+    opacity: 0;
+    animation: floatNote linear infinite;
+    color: var(--green-bright);
+    filter: blur(0.4px);
+  }
+  @keyframes floatNote {
+    0%   { transform: translateY(110vh) rotate(0deg);  opacity: 0; }
+    10%  { opacity: 0.18; }
+    90%  { opacity: 0.12; }
+    100% { transform: translateY(-10vh) rotate(360deg); opacity: 0; }
+  }
+
+  /* ── Slide wrapper ── */
+  #slides-container {
+    position: relative;
+    z-index: 1;
+    width: 100%;
+    height: 100vh;
+  }
+
+  .slide {
+    position: absolute;
+    inset: 0;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    padding: 4rem 6rem;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 0.6s ease;
+  }
+  .slide.active {
+    opacity: 1;
+    pointer-events: all;
+  }
+
+  /* ── Slide inner card ── */
+  .slide-card {
+    background: linear-gradient(135deg,
+      rgba(20,73,43,0.85) 0%,
+      rgba(13,46,26,0.92) 100%);
+    border: 1px solid rgba(78,214,122,0.18);
+    border-radius: 24px;
+    box-shadow:
+      0 0 80px rgba(46,168,85,0.12),
+      0 0 0 1px rgba(78,214,122,0.06) inset,
+      0 32px 80px rgba(0,0,0,0.45);
+    padding: 3.5rem 4rem;
+    width: 100%;
+    max-width: 900px;
+    min-height: 460px;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    align-items: center;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+    backdrop-filter: blur(12px);
+  }
+
+  /* Corner accent lines */
+  .slide-card::before,
+  .slide-card::after {
+    content: '';
+    position: absolute;
+    width: 60px;
+    height: 60px;
+    border-color: var(--green-bright);
+    border-style: solid;
+    opacity: 0.4;
+  }
+  .slide-card::before {
+    top: 16px; left: 16px;
+    border-width: 2px 0 0 2px;
+    border-radius: 4px 0 0 0;
+  }
+  .slide-card::after {
+    bottom: 16px; right: 16px;
+    border-width: 0 2px 2px 0;
+    border-radius: 0 0 4px 0;
+  }
+
+  /* ── Slide image ── */
+  .slide-img {
+    width: 100%;
+    max-width: 340px;
+    height: 190px;
+    border-radius: 14px;
+    object-fit: cover;
+    margin: 1.4rem auto;
+    display: block;
+    border: 1px solid rgba(78,214,122,0.2);
+    box-shadow: 0 8px 32px rgba(0,0,0,0.35);
+  }
+  /* Oculta el ícono roto del navegador si la imagen no carga */
+  .slide-img:not([src]),
+  .slide-img[src=""],
+  .slide-img[src*="imagenes/diapo"] {
+    /* Muestra placeholder visual hasta que pongas tu imagen real */
+    background: linear-gradient(135deg, rgba(30,107,62,0.4), rgba(13,46,26,0.6));
+    border: 2px dashed rgba(78,214,122,0.3);
+    color: transparent;
+  }
+
+  /* ── Typography ── */
+  .slide-emoji {
+    font-size: 3.2rem;
+    margin-bottom: 0.6rem;
+    display: block;
+    filter: drop-shadow(0 0 18px rgba(46,168,85,0.6));
+    animation: pulseEmoji 3s ease-in-out infinite;
+  }
+  @keyframes pulseEmoji {
+    0%,100% { transform: scale(1); }
+    50%      { transform: scale(1.06); }
+  }
+
+  .slide-label {
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.22em;
+    color: var(--green-bright);
+    font-weight: 600;
+    margin-bottom: 0.7rem;
+  }
+
+  .slide-title {
+    font-family: 'Playfair Display', serif;
+    font-size: clamp(2rem, 4.5vw, 3.4rem);
+    font-weight: 900;
+    line-height: 1.1;
+    color: var(--white);
+    margin-bottom: 1.6rem;
+    text-shadow: 0 2px 30px rgba(46,168,85,0.3);
+  }
+  .slide-title span {
+    color: var(--green-light);
+  }
+
+  .slide-items {
+    display: flex;
+    flex-direction: column;
+    gap: 0.65rem;
+    width: 100%;
+    max-width: 560px;
+  }
+  .slide-item {
+    background: rgba(46,168,85,0.1);
+    border: 1px solid rgba(78,214,122,0.15);
+    border-radius: 10px;
+    padding: 0.75rem 1.2rem;
+    font-size: 1.02rem;
+    color: var(--text-main);
+    display: flex;
+    align-items: center;
+    gap: 0.8rem;
+    transition: background 0.3s, border-color 0.3s, transform 0.3s;
+    animation: slideItemIn 0.5s ease both;
+  }
+  .slide-item:hover {
+    background: rgba(46,168,85,0.2);
+    border-color: rgba(78,214,122,0.35);
+    transform: translateX(6px);
+  }
+  .slide-item::before {
+    content: '♪';
+    color: var(--green-light);
+    font-size: 0.9rem;
+    flex-shrink: 0;
+  }
+
+  @keyframes slideItemIn {
+    from { opacity: 0; transform: translateX(-20px); }
+    to   { opacity: 1; transform: translateX(0); }
+  }
+  .slide-item:nth-child(1) { animation-delay: 0.1s; }
+  .slide-item:nth-child(2) { animation-delay: 0.22s; }
+  .slide-item:nth-child(3) { animation-delay: 0.34s; }
+
+  /* ── Slide 1 special ── */
+  .slide-hero .slide-title {
+    font-size: clamp(2.4rem, 5.5vw, 4.2rem);
+  }
+  .slide-hero .tagline {
+    font-size: 1rem;
+    color: var(--text-muted);
+    letter-spacing: 0.06em;
+    margin-top: -0.8rem;
+    margin-bottom: 1.6rem;
+  }
+
+  /* ── Last slide special ── */
+  .slide-final .slide-title {
+    font-size: clamp(2rem, 4vw, 3.2rem);
+  }
+  .slide-final .subtitle {
+    font-size: 1.2rem;
+    color: var(--green-light);
+    font-style: italic;
+    margin-top: 0.4rem;
+  }
+
+  /* ── Decorative staff lines ── */
+  .staff-lines {
+    position: absolute;
+    bottom: 0;
+    left: 0;
+    right: 0;
+    height: 70px;
+    opacity: 0.06;
+    pointer-events: none;
+  }
+  .staff-lines svg {
+    width: 100%;
+    height: 100%;
+  }
+
+  /* ── Navigation ── */
+  #nav {
+    position: fixed;
+    bottom: 2.2rem;
+    left: 50%;
+    transform: translateX(-50%);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    gap: 1.2rem;
+  }
+
+  .nav-btn {
+    background: rgba(20,73,43,0.9);
+    border: 1px solid rgba(78,214,122,0.3);
+    color: var(--green-light);
+    font-family: 'DM Sans', sans-serif;
+    font-size: 1.1rem;
+    width: 46px;
+    height: 46px;
+    border-radius: 50%;
+    cursor: pointer;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    transition: background 0.25s, border-color 0.25s, transform 0.2s, box-shadow 0.25s;
+    box-shadow: 0 4px 20px rgba(0,0,0,0.35);
+  }
+  .nav-btn:hover {
+    background: var(--green-mid);
+    border-color: var(--green-light);
+    transform: scale(1.1);
+    box-shadow: 0 0 20px rgba(46,168,85,0.4);
+  }
+  .nav-btn:active { transform: scale(0.95); }
+
+  #slide-counter {
+    font-size: 0.82rem;
+    letter-spacing: 0.1em;
+    color: var(--text-muted);
+    min-width: 70px;
+    text-align: center;
+  }
+
+  /* ── Progress bar ── */
+  #progress-bar {
+    position: fixed;
+    top: 0;
+    left: 0;
+    height: 3px;
+    background: linear-gradient(90deg, var(--green-bright), var(--green-light));
+    transition: width 0.5s cubic-bezier(0.4,0,0.2,1);
+    z-index: 10;
+    border-radius: 0 2px 2px 0;
+    box-shadow: 0 0 12px var(--green-bright);
+  }
+
+  /* ── Slide number badge ── */
+  #slide-num-badge {
+    position: fixed;
+    top: 1.2rem;
+    right: 1.6rem;
+    z-index: 10;
+    font-size: 0.7rem;
+    letter-spacing: 0.15em;
+    color: var(--text-muted);
+    text-transform: uppercase;
+  }
+
+  /* ── Logo badge ── */
+  #logo-badge {
+    position: fixed;
+    top: 1rem;
+    left: 1.4rem;
+    z-index: 10;
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--green-light);
+    letter-spacing: 0.04em;
+    display: flex;
+    align-items: center;
+    gap: 0.4rem;
+  }
+
+  /* ── Keyboard hint ── */
+  #kb-hint {
+    position: fixed;
+    bottom: 1rem;
+    right: 1.4rem;
+    font-size: 0.65rem;
+    color: rgba(142,196,160,0.45);
+    letter-spacing: 0.08em;
+  }
+
+  /* ── Responsive ── */
+  @media (max-width: 700px) {
+    .slide { padding: 2rem 1.2rem; }
+    .slide-card { padding: 2rem 1.4rem; min-height: 340px; }
+    .slide-title { font-size: 1.7rem; }
+  }
+
+  /* ── Transition animations ── */
+  .slide.exit-left  { animation: exitLeft  0.45s ease forwards; }
+  .slide.enter-right { animation: enterRight 0.45s ease forwards; }
+  .slide.exit-right { animation: exitRight  0.45s ease forwards; }
+  .slide.enter-left { animation: enterLeft  0.45s ease forwards; }
+
+  @keyframes exitLeft  { to { opacity:0; transform: translateX(-60px) scale(0.96); } }
+  @keyframes enterRight{ from { opacity:0; transform: translateX(60px) scale(0.96); } to { opacity:1; transform: none; } }
+  @keyframes exitRight { to { opacity:0; transform: translateX(60px) scale(0.96); } }
+  @keyframes enterLeft { from { opacity:0; transform: translateX(-60px) scale(0.96); } to { opacity:1; transform: none; } }
+</style>
+</head>
+<body>
+
+<!-- Floating musical notes background -->
+<div id="notes-bg"></div>
+
+<!-- Progress bar -->
+<div id="progress-bar"></div>
+
+<!-- Logo -->
+<div id="logo-badge">♩ MSEA</div>
+
+<!-- Slide counter badge -->
+<div id="slide-num-badge"></div>
+
+<!-- Slides container -->
+<div id="slides-container">
+
+  <!-- DIAPO 1 -->
+  <div class="slide slide-hero" data-index="0">
+    <div class="slide-card">
+      <span class="slide-emoji">🎤</span>
+      <div class="slide-label">Presentación</div>
+      <h1 class="slide-title">Plataforma <span>MSEA</span></h1>
+      <p class="tagline">Sistema Interactivo de Enseñanza Musical Infantil</p>
+      <!-- ============================================================
+           📸 IMAGEN DIAPOSITIVA 1
+           Cambia "imagenes/diapo1.jpg" por la ruta de tu imagen
+           Ejemplo: src="mis-fotos/foto-presentacion.png"
+           ============================================================ -->
+      <img src="img/logo.jpeg" alt="Imagen diapositiva 1" class="slide-img">
+      <div class="staff-lines"><svg><line x1="0" y1="20" x2="100%" y2="20" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="33" x2="100%" y2="33" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="46" x2="100%" y2="46" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="59" x2="100%" y2="59" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="72" x2="100%" y2="72" stroke="#4dd67a" stroke-width="1"/></svg></div>
+    </div>
+  </div>
+
+  <!-- DIAPO 2 -->
+  <div class="slide" data-index="1">
+    <div class="slide-card">
+      <span class="slide-emoji">📚</span>
+      <div class="slide-label">Contexto</div>
+      <h1 class="slide-title">Educación <span>Musical</span></h1>
+      <!-- ============================================================
+           📸 IMAGEN DIAPOSITIVA 2
+           Cambia "imagenes/diapo2.jpg" por la ruta de tu imagen
+           Ejemplo: src="mis-fotos/foto-presentacion.png"
+           ============================================================ -->
+      <img src="img/2.jpeg" alt="Imagen diapositiva 2" class="slide-img">
+      <div class="slide-items">
+        <div class="slide-item">Niños y tecnología</div>
+        <div class="slide-item">Aprendizaje digital</div>
+      </div>
+      <div class="staff-lines"><svg><line x1="0" y1="20" x2="100%" y2="20" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="33" x2="100%" y2="33" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="46" x2="100%" y2="46" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="59" x2="100%" y2="59" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="72" x2="100%" y2="72" stroke="#4dd67a" stroke-width="1"/></svg></div>
+    </div>
+  </div>
+
+  <!-- DIAPO 3 -->
+  <div class="slide" data-index="2">
+    <div class="slide-card">
+      <span class="slide-emoji">⚠️</span>
+      <div class="slide-label">Problema</div>
+      <h1 class="slide-title">Métodos <span>Tradicionales</span></h1>
+      <!-- ============================================================
+           📸 IMAGEN DIAPOSITIVA 3
+           Cambia "imagenes/diapo3.jpg" por la ruta de tu imagen
+           Ejemplo: src="mis-fotos/foto-presentacion.png"
+           ============================================================ -->
+      <img src="img/3.jpeg" alt="Imagen diapositiva 3" class="slide-img">
+      <div class="slide-items">
+        <div class="slide-item">Teoría separada de práctica</div>
+        <div class="slide-item">Dependencia del instructor</div>
+      </div>
+      <div class="staff-lines"><svg><line x1="0" y1="20" x2="100%" y2="20" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="33" x2="100%" y2="33" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="46" x2="100%" y2="46" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="59" x2="100%" y2="59" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="72" x2="100%" y2="72" stroke="#4dd67a" stroke-width="1"/></svg></div>
+    </div>
+  </div>
+
+  <!-- DIAPO 4 -->
+  <div class="slide" data-index="3">
+    <div class="slide-card">
+      <span class="slide-emoji">🚫</span>
+      <div class="slide-label">Limitaciones</div>
+      <h1 class="slide-title">Sin <span>Autonomía</span></h1>
+      <!-- ============================================================
+           📸 IMAGEN DIAPOSITIVA 4
+           Cambia "imagenes/diapo4.jpg" por la ruta de tu imagen
+           Ejemplo: src="mis-fotos/foto-presentacion.png"
+           ============================================================ -->
+      <img src="img/4.jpeg" alt="Imagen diapositiva 4" class="slide-img">
+      <div class="slide-items">
+        <div class="slide-item">Sin práctica autónoma</div>
+        <div class="slide-item">Sin feedback inmediato</div>
+        <div class="slide-item">Bajo seguimiento</div>
+      </div>
+      <div class="staff-lines"><svg><line x1="0" y1="20" x2="100%" y2="20" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="33" x2="100%" y2="33" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="46" x2="100%" y2="46" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="59" x2="100%" y2="59" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="72" x2="100%" y2="72" stroke="#4dd67a" stroke-width="1"/></svg></div>
+    </div>
+  </div>
+
+  <!-- DIAPO 5 -->
+  <div class="slide" data-index="4">
+    <div class="slide-card">
+      <span class="slide-emoji">📉</span>
+      <div class="slide-label">Consecuencias</div>
+      <h1 class="slide-title">Bajo <span>Rendimiento</span></h1>
+      <!-- ============================================================
+           📸 IMAGEN DIAPOSITIVA 5
+           Cambia "imagenes/diapo5.jpg" por la ruta de tu imagen
+           Ejemplo: src="mis-fotos/foto-presentacion.png"
+           ============================================================ -->
+      <img src="img/5.jpeg" alt="Imagen diapositiva 5" class="slide-img">
+      <div class="slide-items">
+        <div class="slide-item">Desmotivación</div>
+        <div class="slide-item">Aprendizaje lento</div>
+      </div>
+      <div class="staff-lines"><svg><line x1="0" y1="20" x2="100%" y2="20" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="33" x2="100%" y2="33" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="46" x2="100%" y2="46" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="59" x2="100%" y2="59" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="72" x2="100%" y2="72" stroke="#4dd67a" stroke-width="1"/></svg></div>
+    </div>
+  </div>
+
+  <!-- DIAPO 6 -->
+  <div class="slide" data-index="5">
+    <div class="slide-card">
+      <span class="slide-emoji">❓</span>
+      <div class="slide-label">Pregunta de Investigación</div>
+      <h1 class="slide-title">¿Cómo <span>Mejorar</span> el Aprendizaje?</h1>
+      <!-- ============================================================
+           📸 IMAGEN DIAPOSITIVA 6
+           Cambia "imagenes/diapo6.jpg" por la ruta de tu imagen
+           Ejemplo: src="mis-fotos/foto-presentacion.png"
+           ============================================================ -->
+      <img src="img/6.jpeg" alt="Imagen diapositiva 6" class="slide-img">
+      <div class="slide-items">
+        <div class="slide-item">Uso de tecnología</div>
+        <div class="slide-item">Interacción en tiempo real</div>
+      </div>
+      <div class="staff-lines"><svg><line x1="0" y1="20" x2="100%" y2="20" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="33" x2="100%" y2="33" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="46" x2="100%" y2="46" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="59" x2="100%" y2="59" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="72" x2="100%" y2="72" stroke="#4dd67a" stroke-width="1"/></svg></div>
+    </div>
+  </div>
+
+  <!-- DIAPO 7 -->
+  <div class="slide" data-index="6">
+    <div class="slide-card">
+      <span class="slide-emoji">🚀</span>
+      <div class="slide-label">Solución</div>
+      <h1 class="slide-title">Entorno Virtual <span>MSEA</span></h1>
+      <!-- ============================================================
+           📸 IMAGEN DIAPOSITIVA 7
+           Cambia "imagenes/diapo7.jpg" por la ruta de tu imagen
+           Ejemplo: src="mis-fotos/foto-presentacion.png"
+           ============================================================ -->
+      <img src="img/7.jpeg" alt="Imagen diapositiva 7" class="slide-img">
+      <div class="slide-items">
+        <div class="slide-item">Plataforma digital</div>
+        <div class="slide-item">Integración teoría + práctica</div>
+      </div>
+      <div class="staff-lines"><svg><line x1="0" y1="20" x2="100%" y2="20" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="33" x2="100%" y2="33" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="46" x2="100%" y2="46" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="59" x2="100%" y2="59" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="72" x2="100%" y2="72" stroke="#4dd67a" stroke-width="1"/></svg></div>
+    </div>
+  </div>
+
+  <!-- DIAPO 8 -->
+  <div class="slide" data-index="7">
+    <div class="slide-card">
+      <span class="slide-emoji">🎮</span>
+      <div class="slide-label">Enfoque</div>
+      <h1 class="slide-title"><span>Gamificación</span> e Interactividad</h1>
+      <!-- ============================================================
+           📸 IMAGEN DIAPOSITIVA 8
+           Cambia "imagenes/diapo8.jpg" por la ruta de tu imagen
+           Ejemplo: src="mis-fotos/foto-presentacion.png"
+           ============================================================ -->
+      <img src="img/8.jpeg" alt="Imagen diapositiva 8" class="slide-img">
+      <div class="slide-items">
+        <div class="slide-item">Interactividad</div>
+        <div class="slide-item">Experiencia atractiva</div>
+      </div>
+      <div class="staff-lines"><svg><line x1="0" y1="20" x2="100%" y2="20" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="33" x2="100%" y2="33" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="46" x2="100%" y2="46" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="59" x2="100%" y2="59" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="72" x2="100%" y2="72" stroke="#4dd67a" stroke-width="1"/></svg></div>
+    </div>
+  </div>
+
+  <!-- DIAPO 9 -->
+  <div class="slide" data-index="8">
+    <div class="slide-card">
+      <span class="slide-emoji">🎵</span>
+      <div class="slide-label">Funcionalidades</div>
+      <h1 class="slide-title">Ejercicios <span>Dinámicos</span></h1>
+      <!-- ============================================================
+           📸 IMAGEN DIAPOSITIVA 9
+           Cambia "imagenes/diapo9.jpg" por la ruta de tu imagen
+           Ejemplo: src="mis-fotos/foto-presentacion.png"
+           ============================================================ -->
+      <img src="img/9.jpeg" alt="Imagen diapositiva 9" class="slide-img">
+      <div class="slide-items">
+        <div class="slide-item">Afinación en tiempo real</div>
+        <div class="slide-item">Ritmo en tiempo real</div>
+      </div>
+      <div class="staff-lines"><svg><line x1="0" y1="20" x2="100%" y2="20" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="33" x2="100%" y2="33" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="46" x2="100%" y2="46" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="59" x2="100%" y2="59" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="72" x2="100%" y2="72" stroke="#4dd67a" stroke-width="1"/></svg></div>
+    </div>
+  </div>
+
+  <!-- DIAPO 10 -->
+  <div class="slide" data-index="9">
+    <div class="slide-card">
+      <span class="slide-emoji">👶</span>
+      <div class="slide-label">Usuarios</div>
+      <h1 class="slide-title">¿Para <span>Quién</span>?</h1>
+      <!-- ============================================================
+           📸 IMAGEN DIAPOSITIVA 10
+           Cambia "imagenes/diapo10.jpg" por la ruta de tu imagen
+           Ejemplo: src="mis-fotos/foto-presentacion.png"
+           ============================================================ -->
+      <img src="img/10.jpeg" alt="Imagen diapositiva 10" class="slide-img">
+      <div class="slide-items">
+        <div class="slide-item">Niños</div>
+        <div class="slide-item">Instructores</div>
+        <div class="slide-item">Administradores</div>
+      </div>
+      <div class="staff-lines"><svg><line x1="0" y1="20" x2="100%" y2="20" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="33" x2="100%" y2="33" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="46" x2="100%" y2="46" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="59" x2="100%" y2="59" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="72" x2="100%" y2="72" stroke="#4dd67a" stroke-width="1"/></svg></div>
+    </div>
+  </div>
+
+  <!-- DIAPO 11 -->
+  <div class="slide" data-index="10">
+    <div class="slide-card">
+      <span class="slide-emoji">🎯</span>
+      <div class="slide-label">Objetivo General</div>
+      <h1 class="slide-title">Mejorar el <span>Aprendizaje</span></h1>
+      <!-- ============================================================
+           📸 IMAGEN DIAPOSITIVA 11
+           Cambia "imagenes/diapo11.jpg" por la ruta de tu imagen
+           Ejemplo: src="mis-fotos/foto-presentacion.png"
+           ============================================================ -->
+      <img src="img/11.jpeg" alt="Imagen diapositiva 11" class="slide-img">
+      <div class="slide-items">
+        <div class="slide-item">Fomentar autonomía</div>
+        <div class="slide-item">Aumentar motivación</div>
+      </div>
+      <div class="staff-lines"><svg><line x1="0" y1="20" x2="100%" y2="20" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="33" x2="100%" y2="33" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="46" x2="100%" y2="46" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="59" x2="100%" y2="59" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="72" x2="100%" y2="72" stroke="#4dd67a" stroke-width="1"/></svg></div>
+    </div>
+  </div>
+
+  <!-- DIAPO 12 -->
+  <div class="slide" data-index="11">
+    <div class="slide-card">
+      <span class="slide-emoji">⚙️</span>
+      <div class="slide-label">Metodología</div>
+      <h1 class="slide-title">Desarrollo con <span>Scrum</span></h1>
+      <!-- ============================================================
+           📸 IMAGEN DIAPOSITIVA 12
+           Cambia "imagenes/diapo12.jpg" por la ruta de tu imagen
+           Ejemplo: src="mis-fotos/foto-presentacion.png"
+           ============================================================ -->
+      <img src="img/12.jpeg" alt="Imagen diapositiva 12" class="slide-img">
+      <div class="slide-items">
+        <div class="slide-item">Desarrollo iterativo</div>
+        <div class="slide-item">Adaptación continua</div>
+      </div>
+      <div class="staff-lines"><svg><line x1="0" y1="20" x2="100%" y2="20" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="33" x2="100%" y2="33" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="46" x2="100%" y2="46" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="59" x2="100%" y2="59" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="72" x2="100%" y2="72" stroke="#4dd67a" stroke-width="1"/></svg></div>
+    </div>
+  </div>
+
+  <!-- DIAPO 13 -->
+  <div class="slide" data-index="12">
+    <div class="slide-card">
+      <span class="slide-emoji">💡</span>
+      <div class="slide-label">Beneficios</div>
+      <h1 class="slide-title">Mejor <span>Experiencia</span></h1>
+      <!-- ============================================================
+           📸 IMAGEN DIAPOSITIVA 13
+           Cambia "imagenes/diapo13.jpg" por la ruta de tu imagen
+           Ejemplo: src="mis-fotos/foto-presentacion.png"
+           ============================================================ -->
+      <img src="img/13.jpeg" alt="Imagen diapositiva 13" class="slide-img">
+      <div class="slide-items">
+        <div class="slide-item">Feedback inmediato</div>
+        <div class="slide-item">Mayor práctica</div>
+      </div>
+      <div class="staff-lines"><svg><line x1="0" y1="20" x2="100%" y2="20" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="33" x2="100%" y2="33" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="46" x2="100%" y2="46" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="59" x2="100%" y2="59" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="72" x2="100%" y2="72" stroke="#4dd67a" stroke-width="1"/></svg></div>
+    </div>
+  </div>
+
+  <!-- DIAPO 14 -->
+  <div class="slide" data-index="13">
+    <div class="slide-card">
+      <span class="slide-emoji">🖥️</span>
+      <div class="slide-label">Tecnología</div>
+      <h1 class="slide-title">Plataforma <span>Web</span></h1>
+      <!-- ============================================================
+           📸 IMAGEN DIAPOSITIVA 14
+           Cambia "imagenes/diapo14.jpg" por la ruta de tu imagen
+           Ejemplo: src="mis-fotos/foto-presentacion.png"
+           ============================================================ -->
+      <img src="img/14.jpeg" alt="Imagen diapositiva 14" class="slide-img">
+      <div class="slide-items">
+        <div class="slide-item">HTML, CSS, JavaScript</div>
+        <div class="slide-item">Multiplataforma</div>
+      </div>
+      <div class="staff-lines"><svg><line x1="0" y1="20" x2="100%" y2="20" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="33" x2="100%" y2="33" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="46" x2="100%" y2="46" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="59" x2="100%" y2="59" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="72" x2="100%" y2="72" stroke="#4dd67a" stroke-width="1"/></svg></div>
+    </div>
+  </div>
+
+  <!-- DIAPO 15 -->
+  <div class="slide slide-final" data-index="14">
+    <div class="slide-card">
+      <span class="slide-emoji">🙌</span>
+      <div class="slide-label">Cierre</div>
+      <h1 class="slide-title">Gracias por su <span>Atención</span></h1>
+      <p class="subtitle">¿Preguntas?</p>
+      <!-- ============================================================
+           📸 IMAGEN DIAPOSITIVA 15
+           Cambia "imagenes/diapo15.jpg" por la ruta de tu imagen
+           Ejemplo: src="mis-fotos/foto-presentacion.png"
+           ============================================================ -->
+      <img src="img/15.jpeg" alt="Imagen diapositiva 15" class="slide-img">
+      <div class="staff-lines"><svg><line x1="0" y1="20" x2="100%" y2="20" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="33" x2="100%" y2="33" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="46" x2="100%" y2="46" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="59" x2="100%" y2="59" stroke="#4dd67a" stroke-width="1"/><line x1="0" y1="72" x2="100%" y2="72" stroke="#4dd67a" stroke-width="1"/></svg></div>
+    </div>
+  </div>
+
+</div><!-- /slides-container -->
+
+<!-- Navigation -->
+<nav id="nav">
+  <button class="nav-btn" id="btn-prev" title="Anterior (←)">&#8592;</button>
+  <span id="slide-counter">1 / 15</span>
+  <button class="nav-btn" id="btn-next" title="Siguiente (→)">&#8594;</button>
+</nav>
+
+<div id="kb-hint">← → teclas / clic para navegar</div>
+
+<script>
+  /* ── Musical notes background ── */
+  const NOTES = ['♩','♪','♫','♬','𝄞','𝄢','♭','♮','♯'];
+  const bg = document.getElementById('notes-bg');
+  for (let i = 0; i < 28; i++) {
+    const n = document.createElement('div');
+    n.className = 'note';
+    n.textContent = NOTES[Math.floor(Math.random() * NOTES.length)];
+    n.style.cssText = `
+      left: ${Math.random()*100}%;
+      font-size: ${0.9 + Math.random()*1.8}rem;
+      animation-duration: ${8 + Math.random()*14}s;
+      animation-delay: ${-Math.random()*14}s;
+      opacity: 0;
+      color: hsl(${130 + Math.random()*30}, ${50+Math.random()*30}%, ${35+Math.random()*30}%);
+    `;
+    bg.appendChild(n);
+  }
+
+  /* ── Slide logic ── */
+  const slides = Array.from(document.querySelectorAll('.slide'));
+  const total  = slides.length;
+  let current  = 0;
+  let animating = false;
+
+  function showSlide(idx, dir) {
+    if (animating) return;
+    if (idx < 0 || idx >= total) return;
+    animating = true;
+
+    const prev = slides[current];
+    const next = slides[idx];
+
+    const exitClass  = dir > 0 ? 'exit-left'   : 'exit-right';
+    const enterClass = dir > 0 ? 'enter-right'  : 'enter-left';
+
+    prev.classList.add(exitClass);
+    prev.classList.remove('active');
+
+    next.style.opacity = '1';
+    next.classList.add(enterClass, 'active');
+
+    setTimeout(() => {
+      prev.classList.remove(exitClass);
+      next.classList.remove(enterClass);
+      animating = false;
+    }, 460);
+
+    current = idx;
+    updateUI();
+  }
+
+  function updateUI() {
+    document.getElementById('slide-counter').textContent = `${current+1} / ${total}`;
+    document.getElementById('slide-num-badge').textContent = `Diapositiva ${current+1}`;
+    const pct = ((current + 1) / total) * 100;
+    document.getElementById('progress-bar').style.width = pct + '%';
+    document.getElementById('btn-prev').disabled = current === 0;
+    document.getElementById('btn-next').disabled = current === total - 1;
+  }
+
+  document.getElementById('btn-prev').addEventListener('click', () => showSlide(current - 1, -1));
+  document.getElementById('btn-next').addEventListener('click', () => showSlide(current + 1,  1));
+
+  document.addEventListener('keydown', e => {
+    if (e.key === 'ArrowRight' || e.key === 'ArrowDown' || e.key === ' ') showSlide(current+1, 1);
+    if (e.key === 'ArrowLeft'  || e.key === 'ArrowUp')                    showSlide(current-1,-1);
+  });
+
+  /* Touch / swipe */
+  let touchX = null;
+  document.addEventListener('touchstart', e => { touchX = e.changedTouches[0].clientX; });
+  document.addEventListener('touchend',   e => {
+    if (touchX === null) return;
+    const dx = e.changedTouches[0].clientX - touchX;
+    if (Math.abs(dx) > 50) showSlide(current + (dx < 0 ? 1 : -1), dx < 0 ? 1 : -1);
+    touchX = null;
+  });
+
+  /* Init */
+  slides[0].classList.add('active');
+  updateUI();
+</script>
+</body>
+</html>
